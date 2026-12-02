@@ -6,7 +6,7 @@
 
 library(tidyverse)
 
-# STEP 1: load the Table 3 model ---------------------------------------------
+# STEP 1: load the analysis sample and Table 3 model ---------------------------
 analysis_sample <- readRDS("data/analysis_sample.rds")
 table3_model <- readRDS("output/table3_model.rds")
 
