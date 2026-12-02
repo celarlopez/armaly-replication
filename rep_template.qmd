@@ -170,7 +170,11 @@ TODO
 
 # Supplementary Material
 
-The data, code, and any additional materials required to replicate all analyses in this article are available at <https://github.com/celarlopez/armaly-replication>. The covariate-adjusted analysis was committed to the repository's history before it was run.
+The data, code, and any additional materials required to replicate all analyses in this article are available at <https://github.com/celarlopez/armaly-replication>.
+
+# Use of AI Tools {.unnumbered}
+
+I used Claude (Anthropic) to help translate the authors' Stata code into R, debug and explain code, and give feedback on drafts. I ran and reviewed all code myself, and every reproduced result was checked against the published tables. I wrote the text of this paper myself. I am responsible for all analysis decisions and any errors.
 
 # References {.unnumbered}
 
