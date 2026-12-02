@@ -1,0 +1,9 @@
+outcome,effect,std_error,ci_low,ci_high,p_value,p_holm
+Religious considerations,0.086,0.041,0.005,0.167,0.036,0.292
+Interest groups' opinions,0.078,0.041,-0.004,0.159,0.062,0.431
+Partisan preferences,0.065,0.04,-0.013,0.143,0.102,0.612
+Personal considerations,0.052,0.043,-0.032,0.137,0.221,1
+Politicians' opinions,-0.003,0.04,-0.083,0.076,0.935,1
+Laws passed by Congress,-0.02,0.038,-0.095,0.055,0.608,1
+Past Supreme Court decisions,-0.021,0.04,-0.099,0.057,0.59,1
+Scientific evidence,-0.041,0.037,-0.114,0.032,0.268,1

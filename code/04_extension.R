@@ -33,7 +33,7 @@ model_personal  <- lm(personal_support ~ alito_story * christian_nationalism,
 model_gap       <- lm(religious_minus_personal ~ alito_story * christian_nationalism,
                       data = analysis_sample)
 
-# STEP 4: build the results table --------------------------------------------------
+# STEP 3: build the results table --------------------------------------------------
 extension_results <- bind_rows(
   effect_of_story_at(model_religious, low_cn_value, "Religious considerations"),
   effect_of_story_at(model_personal,  low_cn_value, "Personal considerations"),
@@ -49,7 +49,7 @@ cat("\nCheck:",
     "should equal",
     extension_results$effect[3], "\n")
 
-# STEP 5: save ------------------------------------------------------------------------
+# STEP 4: save ------------------------------------------------------------------------
 write_csv(extension_results, "output/tables/extension_results.csv")
 saveRDS(list(religious = model_religious,
              personal  = model_personal,

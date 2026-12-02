@@ -87,6 +87,21 @@ compare_models <- map_dfr(names(outcome_labels), \(variable) {
 }) |>
   mutate(p_value = 2 * pt(-abs(effect / std_error), df))
 
+# SAFETY CHECKS ------------------------------------------------------------------
+# Make sure the helper works with extra covariates. (With an outdated helper,
+# this would silently produce wrong numbers.)
+check_model <- lm(reformulate(adjusted_terms, response = "religious_support"),
+                  data = adjusted_sample)
+manual_effect <- coef(check_model)["alito_story"] +
+  low_cn_value * coef(check_model)["alito_story:christian_nationalism"]
+helper_effect <- effect_of_story_at(check_model, low_cn_value, "check")$effect
+stopifnot(abs(manual_effect - helper_effect) < 1e-10)
+
+# The unadjusted result should match the main extension (.090)
+unadjusted_check <- compare_models |>
+  filter(model == "Unadjusted", outcome == "Religious considerations")
+stopifnot(round(unadjusted_check$effect, 3) == 0.09)
+
 # STEP 5: main comparison table --------------------------------------------------------
 comparison_table <- compare_models |>
   select(outcome, model, effect, std_error, ci_low, ci_high, p_value) |>
@@ -112,18 +127,3 @@ eight_factor_adjusted <- compare_models |>
 
 print(eight_factor_adjusted)
 write_csv(eight_factor_adjusted, "output/tables/covariate_adjusted_eight_factors.csv")
-
-# SAFETY CHECKS ------------------------------------------------------------------
-# Make sure the helper works with extra covariates. (With an outdated helper,
-# this would silently produce wrong numbers.)
-check_model <- lm(reformulate(adjusted_terms, response = "religious_support"),
-                  data = adjusted_sample)
-manual_effect <- coef(check_model)["alito_story"] +
-  low_cn_value * coef(check_model)["alito_story:christian_nationalism"]
-helper_effect <- effect_of_story_at(check_model, low_cn_value, "check")$effect
-stopifnot(abs(manual_effect - helper_effect) < 1e-10)
-
-# The unadjusted result should match the main extension (.090)
-unadjusted_check <- compare_models |>
-  filter(model == "Unadjusted", outcome == "Religious considerations")
-stopifnot(round(unadjusted_check$effect, 3) == 0.09)

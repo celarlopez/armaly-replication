@@ -1,0 +1,10 @@
+outcome,effect_Unadjusted,std_error_Unadjusted,effect_Adjusted,std_error_Adjusted,ci_low_Adjusted,ci_high_Adjusted,se_ratio
+Laws passed by Congress,-0.028,0.038,-0.02,0.038,-0.095,0.055,1.002
+Past Supreme Court decisions,-0.037,0.039,-0.021,0.04,-0.099,0.057,1.007
+Scientific evidence,-0.049,0.036,-0.041,0.037,-0.114,0.032,1.018
+Politicians' opinions,0.008,0.042,-0.003,0.04,-0.083,0.076,0.952
+Interest groups' opinions,0.086,0.043,0.078,0.041,-0.004,0.159,0.951
+Religious considerations,0.09,0.04,0.086,0.041,0.005,0.167,1.013
+Personal considerations,0.064,0.043,0.052,0.043,-0.032,0.137,0.982
+Partisan preferences,0.074,0.041,0.065,0.04,-0.013,0.143,0.977
+Difference (religious - personal),0.026,0.043,0.034,0.044,-0.053,0.12,1.017
