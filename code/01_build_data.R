@@ -32,7 +32,7 @@ cn_item_names <- c("q196_1", "q196_2", "q196_3_flipped",
 survey_data <- survey_data |>
   mutate(
     cn_average = rowMeans(across(all_of(cn_item_names)), na.rm = FALSE),
-    # Rescale from the 1-5 range to 0-1 (mirroring Armaly et al. Stata code)
+    # Re-scale from the 1-5 range to 0-1 (mirroring Armaly et al. Stata code)
     christian_nationalism = (cn_average - 1) / 4
   )
 

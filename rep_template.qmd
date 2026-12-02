@@ -1,8 +1,7 @@
 ---
 title: "Final Paper Template"
 author:
-    - 'Gustavo Diaz^[Assistant Professor of Instruction. Northwestern University. Email: <gustavo.diaz@northwestern.edu>]'
-    - "Second Author^[Postdoctoral Fellow,  Fake University, Email : <second.author@fake.edu>]"
+    - 'Cela Lopez^[PhD Student in Political Science. Northwestern University. Email: <gustavo.diaz@northwestern.edu>]'
 date: today
 date-format: long
 abstract: \singlespacing This is a template to write an academic paper in Quarto. In this space, you normally write the abstract, which is a summary of the paper in no more than 120-200 words.
