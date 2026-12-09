@@ -1,0 +1,278 @@
+---
+title: "How Far Does Judicial Legitimation Reach? Reproducing and Extending Armaly et al.'s Alito Experiment"
+author:
+    - "Cela Lopez^[PhD Student in Political Science. Email: <celalopez2025@u.northwestern.edu>]"
+date: today
+date-format: long
+abstract: \singlespacing This paper reproduces and extends Armaly et al.'s survey experiment on whether information about a Supreme Court justice's conduct outside the courtroom changes what respondents consider acceptable grounds for judicial decisions. I recover the published finding that the vignette about Justice Samuel Alito increased acceptance of religious considerations among respondents lower in Christian nationalism. The extension examines whether this effect was larger for religious considerations than for personal considerations. At the 25th percentile of Christian nationalism, the estimated effect was larger for the religious item, but the direct comparison was too imprecise to establish a true difference. Across eight decision-making factors, point estimates were more positive for factors with lower average support in the control group. No individual effect was statistically significant after adjustment for multiple comparisons. The replication supports the original finding on religious considerations, while the extension leaves open whether the vignette increased acceptance of religious reasoning specifically or encouraged greater acceptance of a broader set of considerations.
+format: 
+     pdf:
+       documentclass: article 
+       indent: true
+fontsize: 12pt
+number-sections: true # automatic section numbering
+urlcolor: blue # highlight links
+bibliography: references.bib # needs to be in the same folder
+geometry: # margins
+      - left=1in
+      - right=1in
+      - top=1in
+      - bottom=1in
+header-includes:
+    # Line spacing
+    - \usepackage{setspace}
+    - \doublespacing
+    # Indent the first paragraph after every heading
+    - \usepackage{indentfirst}
+    - \setlength{\parindent}{0.5in}
+    # Figues and tables always on top of page
+    - \usepackage{float}
+    - \floatplacement{figure}{H}
+    - \floatplacement{table}{H}
+    # Tables and figures appear after they are mentioned
+    - \usepackage{flafter}
+    # Figure stays within their section
+    - \usepackage[section]{placeins}
+---
+
+```{r setup, include=FALSE}
+# Global options for how code translates into the PDF (this won't show up)
+library(knitr)
+opts_chunk$set(echo = FALSE, 
+               message = FALSE, 
+               warning = FALSE, 
+               results = "asis", 
+               out.width = "100%")
+
+library(tidyverse) # data manipulation
+library(tinytable) # tables
+
+# Read the tables and numbers made by code/09_paper_tables.R.
+# Every number in the text comes from the analysis code, never typed by hand.
+# Use a number in a sentence like this:   `r f3(kn$religious_effect)`
+kn <- readRDS("output/paper_tables/key_numbers.rds")
+
+f3  <- function(x) formatC(x, format = "f", digits = 3)    # 0.090
+pct <- function(x) paste0(round(100 * x), "%")             # 38%
+
+# Read a saved table as text, so formatting like "0.090" is kept exactly
+read_paper_table <- function(name) {
+    table <- read_csv(
+        file.path("output/paper_tables", paste0(name, ".csv")),
+        col_types = cols(.default = col_character())
+    )
+
+    names(table) <- sub("95%", "95 pct.", names(table), fixed = TRUE)
+
+    if (name == "tableA5_floor_ceiling") {
+        table <- table |>
+            mutate(across(-1, ~ sub("%$", "", trimws(.x))))
+    }
+
+    table
+}
+```
+
+\newpage
+
+## Introduction
+
+Supreme Court justices explain the reasoning behind their decisions in written opinions, but the public also learns about their beliefs from what they say and do outside of the courtroom. Research on political legitimation asks whether the Supreme Court's endorsement of a position can make it more acceptable to the public [@Ura2014]. A justice's public conduct also raises a related question about what people think counts as an acceptable basis for deciding a case. If reading about a justice's religious commitments makes people more willing to accept religious considerations in Supreme Court decisions, how far does that shift reach? Do people become more accepting of religious reasoning specifically, or do they also become more open to other considerations that they typically give less weight?
+
+@Armaly2026 [pp. 1512-1514] examine the first part of this question via survey experiment. They randomly assigned respondents to read either a story about Justice Samuel Alito's recorded remarks and a flag bearing a Christian nationalist symbol flown outside his vacation home or a story about the shape of the Supreme Court bench. They find that the Alito story increased acceptance of religious considerations, especially among respondents lower in Christian nationalism. They interpret this as evidence of judicial legitimation. Learning about a justice's publicly expressed commitments can make a corresponding kind of reasoning seem more acceptable, including to people who are less predisposed to endorse it. 
+
+To examine how far this legitimation effect extends, I reproduce Table 3 and reconstruct Figure 4 from @Armaly2026 in R. I then ask whether, among respondents lower in Christian nationalism, the Alito story increased acceptance of religious considerations more than it increased acceptance of personal considerations. Personal considerations provide a useful comparison to religious considerations given that the two items use the same question stem and response scale, as well as receive similar levels of support in the control group. The story itself, however, draws particular attention to religion. I broaden the comparison to all eight decision-making factors to see whether the story had larger effects on considerations that respondents in the control group were less willing to accept.
+
+The replication confirms that the Alito story increased acceptance of religious considerations among respondents lower in Christian nationalism. I recover the published coefficients, standard errors, and sample size (@tbl-replication). I find two small discrepancies concerning where the estimated effect ceases to be statistically distinguishable from zero and how many treated respondents fall below that point (@fig-replication). The extension shows that the evidence for an increase in acceptance of religious considerations is clearer than the evidence that this response was specific to religion. At the 25th percentile of Christian nationalism, the estimated effect is larger for religious than for personal considerations, but the direct comparison is too imprecise to establish which effect is larger (@tbl-extension). The estimates across all eight decision-making factors suggest that the story's influence may extend beyond religion (@fig-factors). 
+
+## Background, Data, and Research Design
+
+Research on judicial legitimation asks whether the Supreme Court can increase public acceptance of a position by endorsing it [@Ura2014]. @Armaly2026 apply this idea to the reasons people think justices should use when deciding cases. They argue that learning about a justice's apparent support for Christian nationalism can make the use of religious considerations in judicial decisions seem more acceptable. Their conditional legitimation hypothesis predicts that the Alito story will increase acceptance of religious considerations in Supreme Court decisions, with the effect depending on respondents' level of Christian nationalism. Their ceiling effect legitimation hypothesis predicts that this increase will be concentrated among respondents lower in Christian nationalism because respondents already inclined to accept religious considerations have less room to become more supportive. The experiment compares respondents' post-treatment ratings across conditions [@Armaly2026, pp. 1512-1513].
+
+The experiment was part of a Cint Theorem survey fielded in August 2024. After I exclude survey preview records, the data contains `r kn$n_survey` respondents. The analysis uses the `r kn$n_total` respondents in the two conditions compared in the published experiment. In the control condition, respondents read that Chief Justice Warren Burger changed the Supreme Court's bench from a straight bench to a U-shaped one in 1972. In the treatment condition, respondents read that Justice Samuel Alito had agreed with a call to return the country to godliness and that a flag bearing a Christian nationalist symbol had been flown outside his vacation home. Both stories mention the Supreme Court, so the comparison holds constant whether respondents read about the institution. Random assignment makes the groups comparable in expectation and allows me to estimate the effect of reading the full Alito vignette relative to the bench vignette. Because the treatment presents the remarks and the flag together, the experiment cannot determine how much each contributed to any change in support [@Armaly2026, pp. 1512-1513]. 
+
+I measure Christian nationalism using six items about the relationship between Christianity and American public life [@Whitehead2018; @Armaly2026]. The third item asks about church-state separation. I reverse-code it so that higher values on all six items indicate stronger adherence to Christian nationalism. I then take the average of the six responses and rescale it to range from zero to one. The outcome comes from a survey battery that asks respondents whether they agree with Supreme Court justices using various factors to decide cases. For the replication, I use the item on religious considerations. I recode its five response categories onto a zero-to-one scale, with zero corresponding to strong disagreement and one to strong agreement [@Armaly2026, p. 1513]. 
+
+Following @Armaly2026 [p. 1513], I use ordinary least squares to regress support for religious considerations on treatment assignment, Christian nationalism, and their interaction. I code the Alito condition as one and the bench condition as zero. At any Christian nationalism score, the estimated treatment effect is the coefficient on the treatment indicator plus the interaction coefficient multiplied by that score. The treatment coefficient therefore gives the estimated effect at a score of zero. The interaction coefficient tells us how the estimated effect changes as Christian nationalism increases. A negative interaction coefficient indicates that the estimated treatment effect decreases as Christian nationalism increases.
+
+I use this model to reproduce the regression estimates in the authors' Table 3 and reconstruct the predicted levels of support in their Figure 4. In the extension, I apply the same model to personal considerations and to the difference between each respondent's religious and personal ratings. The estimated treatment effect on that difference tests whether the Alito story changed acceptance of religious considerations more than it changed acceptance of personal considerations. I also examine the estimated effects across all eight items to see how broadly the response extends. 
+
+## Replication
+
+I rebuilt the experimental sample in R from the authors' Stata data. After removing survey preview records, I used the vignette-specific first-click fields to identify respondents in the Alito and bench conditions. I constructed the outcome and moderator as described above. To match the authors' coding, I treated the Christian nationalism score as missing when any of its six items was missing. I then estimated the ordinary least squares model with the treatment indicator, the Christian nationalism score, and their interaction. 
+
+The four coefficients and their standard errors match those in the published Table 3 to the reported precision, and the sample size matches at `r kn$n_total` respondents (@tbl-replication). At a Christian nationalism score of zero, the estimated effect of the Alito story is 0.213 on the zero-to-one scale of support for religious considerations (SE = 0.084). The interaction coefficient is -0.329 (SE = 0.151), indicating that the estimated effect declines as Christian nationalism increases.
+
+```{r}
+#| label: tbl-replication
+#| tbl-cap: "Published and reproduced Table 3: effect of the Alito story on support for religious considerations"
+
+read_paper_table("table1_replication") |> tt()
+```
+
+@fig-replication shows how the model's predicted ratings vary across the Christian nationalism scale. Predicted support for religious considerations rises in both groups, from about 0.055 to 0.844 in the control group and from 0.268 to 0.728 in the Alito group. Because the control line rises more steeply, the estimated gap narrows and then reverses. The lines cross at a Christian nationalism score of `r f3(kn$crossover_cn)`, where the two conditions have the same predicted level of support. 
+
+The first discrepancy concerns the dashed line in the published Figure 4. The authors' plotting code places it at `r f3(kn$cutoff_authors)`. In the published figure, this appears to be roughly where the treatment prediction enters the confidence band for the control prediction. I calculate a pointwise 95% confidence interval for the difference between the two predictions, accounting for the variance and covariance of the treatment and interaction coefficients. The lower bound first reaches zero at approximately `r f3(kn$cutoff_ours)`, which is where I place the dashed line. The predicted ratings are still higher in the Alito group at that score. The line marks where the confidence interval first includes zero, while the crossover marks where the estimated difference itself is zero. 
+
+The second discrepancy concerns the share of treated respondents in the range where the effect is statistically distinguishable from zero. @Armaly2026 [p. 1513] describe that share as almost half. In the reproduced sample, `r pct(kn$share_treated_below_authors)` of treated respondents fall below the published line and `r pct(kn$share_treated_below_ours)` fall below the recalulated line. Counting all treated respondents with scores at or below 0.50 brings the share to `r pct(kn$share_treated_at_or_below_half)`. The recalculated threshold narrows the portion of the treated sample for which the model estimates a statistically distinguishable positive effect. The positive effect at lower Christian nationalism scores still replicates. The extension asks whether that effect is larger for religious considerations than for personal considerations. 
+
+```{r}
+#| label: fig-replication
+#| fig-cap: "Reproduction of Figure 4: predicted support for religious logic, by group and Christian nationalism. Dashed line: where the treatment effect is no longer statistically significant."
+
+include_graphics("output/figures/figure4_reproduced.png")
+```
+
+## Extension
+
+### The Question and Pre-Specified Design
+
+The replication shows that the Alito story increased acceptance of religious considerations at lower levels of Christian nationalism. I extend that analysis by asking whether the increase was larger for religious considerations than for personal considerations. Both items use the same question stem and response scale. They also receive similar levels of support in the control group, with means of 0.457 for religious considerations and 0.417 for personal considerations. The story explicitly draws attention to religion, so a larger effect on that item would support a more specific interpretation of the original finding. That distinction between the items is imperfect because respondents may understand religious beliefs as one kind of personal consideration.
+
+Before examining the extension results, I chose the sample's 25th percentile of Christian nationalism as the focal score, which corresponds to `r f3(kn$cn_p25)` on the zero-to-one scale. I fit the models using the full experimental sample and evaluate the estimated effects at that score. For the direct comparison, I subtract each respondent's personal considerations rating from their religious considerations rating and use that difference as the outcome. A positive treatment effect on this outcome means that the story increased the religious rating more than the personal rating. 
+
+I also examine all eight decision-making factors. I expected positive effects for factors with lower average support in the control group and little change for factors with higher support. I also expected larger positive effects for factors with lower control-group means. I use Holm's procedure to adjust for multiple testing across the eight item-level comparisons [@Holm1979].
+
+### Religious Versus Personal Considerations
+
+At the focal Christian nationalism score, respondents who read the Alito story rated religious considerations an estimated `r f3(kn$religious_effect)` points higher on the zero-to-one scale than respondents who read the bench story (95% CI [`r f3(kn$religious_ci_low)`, `r f3(kn$religious_ci_high)`]). The estimated difference between the two groups on the personal considerations item was `r f3(kn$personal_effect)` points (95% CI [`r f3(kn$personal_ci_low)`, `r f3(kn$personal_ci_high)`]) (@tbl-extension).
+
+```{r}
+#| label: tbl-extension
+#| tbl-cap: "Effect of the Alito story at the 25th percentile of Christian nationalism"
+
+read_paper_table("table2_extension") |> tt()
+```
+
+The estimated treatment effect was `r f3(kn$difference_effect)` points larger for religious considerations than for personal considerations. The 95% confidence interval for that gap ranges from an effect `r f3(abs(kn$difference_ci_low))` points larger for personal considerations to an effect `r f3(kn$difference_ci_high)` points larger for religious considerations (@tbl-extension). The positive effect on the religious item at this score is consistent with the original finding [@Armaly2026, p. 1513]. The direct comparison leaves open whether the story increased acceptance of religious considerations more than personal considerations.
+
+@fig-difference plots the estimated difference between the two treatment effects across the Christian nationalism scale. At lower Christian nationalism scores, the model estimates a larger effect on religious considerations. At higher scores, it estimates a larger effect on personal considerations. At every score shown, the pointwise 95% confidence band is compatible with either item having the larger effect.
+
+```{r}
+#| label: fig-difference
+#| fig-cap: "Difference between the story's effect on religious and personal considerations, across Christian nationalism. Band: 95% confidence interval."
+
+include_graphics("output/figures/extension_difference.png")
+```
+
+### Other Decision-Making Factors
+
+The comparison with personal considerations tests whether the religious item was especially responsive to the Alito story. I use all eight items to examine whether the estimated effects were more positive for factors with lower average support in the control group (@fig-factors).
+
+```{r}
+#| label: fig-factors
+#| fig-cap: "Effect of the Alito story on support for each decision-making factor, at the 25th percentile of Christian nationalism. Factors ordered by control-group baseline support."
+
+include_graphics("output/figures/all_factors_effects.png")
+```
+
+At the 25th percentile of Christian nationalism, all five factors with lower average support in the control group had positive point estimates. The estimate for religious considerations (0.090) was close to the estimate for interest groups' opinions (0.086), while the estimate for politicians' opinions was near zero (0.008). The three factors with higher control-group support (past Supreme Court decisions, laws passed by Congress, and scientific evidence) had negative point estimates. Among the five factors with positive estimates, the largest estimate was for religious considerations, which had the highest control-group support of those five.
+
+The unadjusted 95% confidence intervals excluded zero for religious considerations and interest groups' opinions. After Holm adjustment across all eight outcomes, no individual effect was statistically significant at the 0.05 level (@tbl-a2). The pattern suggests that the story's influence may extend beyond religion, but the eight-item analysis leaves uncertain which other considerations, if any, became more acceptable. 
+
+### Robustness, Precision, and Limits
+
+To assess whether the comparison depends on modeling the treatment effect as a linear function of Christian nationalism, I estimate the effect on the religious-minus-personal rating separately for respondents with low, middle, and high Christian nationalism scores. In each group, the estimates are too imprecise to determine whether the Alito story had a larger effect on religious or personal considerations (@tbl-a3, @fig-a1). 
+
+I also evaluate the original model at the 10th percentile of Christian nationalism. At that score, the estimated effect is 0.172 points for religious considerations and 0.111 points for personal considerations. The estimated gap increases from 0.026 points at the 25th percentile to 0.061 points at the 10th percentile. The 95% confidence interval at the 10th percentile ranges from an effect 0.080 points larger for personal considerations to an effect 0.202 points larger for religious considerations (@tbl-a1). Evaluating the model farther down the scale therefore yields a larger estimated gap, with substantial uncertainty about which outcome the story affected more. 
+
+Adjusting for pretreatment covariates changes the estimated gap to `r f3(kn$adjusted_difference_effect)` (95% CI [`r f3(kn$adjusted_difference_ci_low)`, `r f3(kn$adjusted_difference_ci_high)`]). Adjusted standard errors range from `r f3(kn$se_ratio_min)` to `r f3(kn$se_ratio_max)` times their unadjusted counterparts, so adjustment does little to improve precision (@tbl-a4). I also re-estimate the effects among respondents who passed the manipulation check. Pass rates were `r pct(kn$pass_rate_alito)` in the Alito condition and `r pct(kn$pass_rate_control)` in the control condition. Because the check was administered after exposure, restricting the analysis to respondents who passed can change which types of respondents are compared across conditions. Among respondents who passed the check, the estimated religious-minus-personal gap was 0.035 points (95% CI [-0.078, 0.148]). This estimate is close to the full-sample gap of 0.026 points, with a wider confidence interval (@tbl-a6). I use the full sample for the main analysis. 
+
+With `r kn$n_total` respondents and a standard error of about 0.043 for the focal contrast, a normal approximation puts the difference detectable with 80% power at roughly 0.12 points on the zero-to-one scale, assuming a two-sided 5% test and the same precision. The experiment gives limited information about smaller differences. Interpretation also depends on how respondents understood the items. Some may have treated religious beliefs as a form of personal consideration. A larger experiment could separate Alito’s remarks from the flag story, measure religious and personal considerations more distinctly, and preregister the comparisons across outcomes.
+
+## Conclusion
+
+Revisiting the Alito experiment clarifies where the vignette increased acceptance of religious considerations and how much the evidence can tell us about its effects on other grounds for judicial decisions. I recover the published regression estimates in Table 3 of @Armaly2026 and reproduce the central pattern in Figure 4. The estimated effect is positive at lower levels of Christian nationalism and declines as Christian nationalism increases. My reconstruction places the significance threshold lower on the scale than the published figure does, and the share of treated respondents below either threshold is smaller than the article’s description of almost half (@fig-replication). At the 25th percentile of Christian nationalism, the estimated effect on religious considerations was `r f3(kn$difference_effect)` points larger than the effect on personal considerations. The confidence interval allows either effect to be larger, and the robustness checks leave that comparison unresolved (@tbl-extension).
+
+For research on judicial legitimation, the comparison matters because respondents may draw broader conclusions from a story about one justice’s conduct. The Alito vignette drew attention to religion, yet the estimated effect on acceptance of interest groups’ opinions was nearly as large as the estimate for religious considerations. More generally, all five factors with lower average support in the control group had positive estimates, while the three with higher support had negative estimates (@fig-factors). This pattern is consistent with a broader shift in what respondents were willing to accept, although none of the eight item-level effects was statistically significant after adjustment for multiple comparisons (@tbl-a2). The evidence is clearest for increased acceptance of religious considerations among respondents lower in Christian nationalism. The extent to which respondents generalized from the vignette to other grounds for judicial decisions remains uncertain and warrants further study with a larger sample and direct comparisons across decision-making factors.
+
+## Supplementary Material
+
+The data, code, and any additional materials required to replicate all analyses in this article are available at <https://github.com/celarlopez/armaly-replication>.
+
+## Use of AI Tools {.unnumbered}
+
+I used Claude (Anthropic) to help translate the authors' Stata code into R, debug and explain code, and give feedback on drafts. I also used Claude to assist with in-text coding of references and figure inclusions. I ran and reviewed all code myself, and every reproduced result was checked against the published tables. I wrote the text of this paper myself. I am responsible for all analysis decisions and any errors.
+
+## References {.unnumbered}
+
+::: {#refs}
+:::
+
+\newpage
+
+## Appendix {.unnumbered}
+
+## Other comparison points {.unnumbered}
+
+```{r}
+#| label: tbl-a1
+#| tbl-cap: "Effect of the Alito story at different percentiles of Christian nationalism"
+
+read_paper_table("tableA1_percentiles") |> tt()
+```
+
+## All eight decision-making factors {.unnumbered}
+
+```{r}
+#| label: tbl-a2
+#| tbl-cap: "Effect of the Alito story on each factor at the 25th percentile. Holm p adjusts for eight tests."
+
+read_paper_table("tableA2_all_factors") |> tt()
+```
+
+## Low, middle, and high Christian nationalism groups {.unnumbered}
+
+```{r}
+#| label: tbl-a3
+#| tbl-cap: "Effect of the Alito story within low, middle, and high Christian nationalism groups"
+
+read_paper_table("tableA3_binned") |> tt()
+```
+
+```{r}
+#| label: fig-a1
+#| fig-cap: "Linear interaction model (line and band) compared with separate group estimates (points)"
+
+include_graphics("output/figures/functional_form_check.png")
+```
+
+## Covariate adjustment {.unnumbered}
+
+```{r}
+#| label: tbl-a4
+#| tbl-cap: "Unadjusted and adjusted effects at the 25th percentile. The confidence interval is for the adjusted effect. The SE ratio is the adjusted standard error divided by the unadjusted standard error."
+
+covariate_table <- read_paper_table("tableA4_covariates")
+names(covariate_table) <- c(
+    "Outcome", "Unadj. (SE)", "Adj. (SE)", "95 pct. CI", "SE ratio"
+)
+tt(covariate_table)
+```
+
+## Floor and ceiling responses {.unnumbered}
+
+```{r}
+#| label: tbl-a5
+#| tbl-cap: "Percentage of respondents giving the lowest or highest possible answer"
+
+read_paper_table("tableA5_floor_ceiling") |> tt()
+```
+
+## Respondents who passed the manipulation check {.unnumbered}
+
+```{r}
+#| label: tbl-a6
+#| tbl-cap: "Effects among respondents who passed the manipulation check"
+
+read_paper_table("tableA6_manipulation_check") |> tt()
+```
+
+## Effect on each item across the scale {.unnumbered}
+
+```{r}
+#| label: fig-a2
+#| fig-cap: "Effect of the Alito story on religious and personal considerations, across Christian nationalism"
+
+include_graphics("output/figures/extension_item_effects.png")
+```
